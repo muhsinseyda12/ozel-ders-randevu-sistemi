@@ -3,6 +3,7 @@
 **Kategori:** Eğitim ve Okul Yönetimi
 
 Eğitmenlerin müsaitlik takvimi oluşturduğu, öğrencilerin bu takvim üzerinden ders saati rezerve ettiği PHP + MySQL tabanlı bir web uygulamasıdır.
+site : https://muhsinseyda12.github.io/ozel-ders-randevu-sistemi/
 
 ## Özellikler
 
