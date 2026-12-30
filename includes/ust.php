@@ -37,7 +37,7 @@ function menu_link(string $dosya, string $etiket, string $aktif): string
                 <span class="kullanici-etiket"><?= e($kullanici['ad_soyad']) ?> · <?= e(rol_adi($kullanici['rol'])) ?></span>
                 <a href="cikis.php" class="btn btn-kucuk btn-ikincil">Çıkış</a>
             <?php else: ?>
-                <?= menu_link('giris.php', 'Giriş Yap', $aktifSayfa) ?>
+                <a href="giris.php" class="btn btn-kucuk btn-ikincil">Giriş Yap</a>
                 <a href="kayit.php" class="btn btn-kucuk">Kayıt Ol</a>
             <?php endif; ?>
         </nav>
