@@ -4,15 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Özel Ders Randevu Sistemi</title>
-<meta name="description" content="Öğrenciler ile öğretmenleri buluşturan özel ders randevu sistemi: müsait saati seç, randevunu al.">
+<meta name="description" content="PHP ile geliştirilmiş özel ders randevu sistemi: öğrenciler müsait dersleri görür ve rezerve eder, yönetici dersleri, kullanıcıları ve randevuları yönetir.">
 <style>
-:root{
-  --paper:#f7f5ef; --ink:#17233b; --muted:#5b6578; --line:#d9d5c8;
-  --hl:#ffd84d; --ok:#1f7a5a; --busy:#e9e5d8; --card:#fffdf8;
-}
-@media (prefers-color-scheme:dark){
-  :root{--paper:#121826;--ink:#eef0f5;--muted:#a3adc2;--line:#2c3650;--hl:#ffd84d;--ok:#5fd0a3;--busy:#1d2638;--card:#182033}
-}
+:root{--paper:#f7f5ef;--ink:#17233b;--muted:#5b6578;--line:#d9d5c8;--hl:#ffd84d;--ok:#1f7a5a;--card:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--paper:#121826;--ink:#eef0f5;--muted:#a3adc2;--line:#2c3650;--ok:#5fd0a3;--card:#182033}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Georgia,"Times New Roman",serif}
@@ -20,45 +15,56 @@ a{color:inherit}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
 .logo{font-weight:700;font-size:18px;text-decoration:none}
-nav{display:flex;gap:18px;font:15px system-ui,sans-serif}
+nav{display:flex;gap:18px;font:15px system-ui,sans-serif;flex-wrap:wrap}
 nav a{text-decoration:none;color:var(--muted)}
 nav a:hover{color:var(--ink)}
-.hero{padding:56px 0 40px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.1;margin:0 0 16px;letter-spacing:-.5px}
+.hero{padding:52px 0 40px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:0 0 16px;letter-spacing:-.5px}
 h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 2px}
 .lead{color:var(--muted);margin:0 0 24px;max-width:46ch}
 .btn{display:inline-block;font:600 15px system-ui,sans-serif;padding:12px 20px;border-radius:6px;text-decoration:none;border:2px solid var(--ink)}
 .btn.main{background:var(--ink);color:var(--paper)}
 .btn.alt{margin-left:8px}
-.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 
-/* haftalık program */
-.board{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;font-family:system-ui,sans-serif}
-.board h2{font-size:15px;margin:0 0 10px;font-family:system-ui,sans-serif}
-.grid{display:grid;grid-template-columns:48px repeat(5,1fr);gap:4px;font-size:13px}
-.grid .h{color:var(--muted);text-align:center;padding:4px 0}
-.grid .t{color:var(--muted);display:flex;align-items:center}
-.slot{border:1px solid var(--line);background:var(--card);border-radius:5px;height:34px;cursor:pointer;color:var(--ok);font-weight:600;font-size:12px}
-.slot:hover{background:var(--hl);color:#17233b;border-color:var(--hl)}
-.slot[disabled]{background:var(--busy);color:var(--muted);cursor:not-allowed;border-color:transparent;font-weight:400}
-.slot.pick{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-#msg{margin:12px 0 0;font-size:14px;min-height:22px}
+/* örnek ders kartları (index.php yapısı) */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;font-family:system-ui,sans-serif}
+.demo h2{font-size:15px;margin:0 0 2px}
+.demo .day{color:var(--muted);font-size:13px;margin:0 0 12px}
+.lesson{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.lesson .t{font-weight:700;font-size:14px;color:var(--ok)}
+.lesson h3{margin:2px 0;font-size:16px}
+.lesson p{margin:0;font-size:14px;color:var(--muted)}
+.lesson .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.rez{font:600 13px system-ui,sans-serif;padding:7px 12px;border-radius:5px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.rez:hover{background:var(--hl);border-color:var(--hl);color:#17233b}
+.rez.done{background:var(--ok);border-color:var(--ok);color:#fff;cursor:default}
+#msg{font-size:13px;color:var(--muted);margin:6px 0 0;min-height:20px}
 
+.toc{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:18px 22px;margin-bottom:8px;font-family:system-ui,sans-serif}
+.toc h2{font-size:18px;margin:0 0 8px}
+.toc ol{margin:0;padding-left:22px;columns:2;column-gap:32px}
+.toc li{margin-bottom:4px}
+.toc a{color:var(--ink)}
+@media (max-width:760px){.toc ol{columns:1}}
 section{padding:44px 0;border-top:1px solid var(--line)}
 h2.sec{font-size:28px;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 24px}
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 .feat h3{margin:0 0 4px;font-size:18px}
 .feat p{margin:0;color:var(--muted);font-size:15.5px}
-ol.steps{padding-left:22px;max-width:62ch}
+ol.steps{padding-left:22px;max-width:64ch}
 ol.steps li{margin-bottom:10px}
+.files{width:100%;border-collapse:collapse;font:15px system-ui,sans-serif}
+.files th,.files td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.files th{color:var(--muted);font-weight:600}
+.files td:first-child{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.tw{overflow-x:auto}
 pre{background:var(--ink);color:#eef0f5;padding:16px;border-radius:8px;overflow-x:auto;font:14px/1.6 ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){pre{background:#0b101b}}
+.note{font:14px system-ui,sans-serif;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font:14px system-ui,sans-serif}
-@media (max-width:760px){
-  .hero{grid-template-columns:1fr;padding-top:32px}
-  .feat{grid-template-columns:1fr}
-  .btn.alt{margin:8px 0 0}
-}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:32px}.feat{grid-template-columns:1fr}.btn.alt{margin:8px 0 0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -69,6 +75,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
     <nav>
       <a href="#ozellikler">Özellikler</a>
       <a href="#nasil">Nasıl çalışır</a>
+      <a href="#yapi">Proje yapısı</a>
       <a href="#kurulum">Kurulum</a>
       <a href="https://github.com/muhsinseyda12/ozel-ders-randevu-sistemi">GitHub</a>
     </nav>
@@ -76,47 +83,89 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 
   <div class="hero">
     <div>
-      <h1>Özel ders için <mark>müsait saati</mark> seç, randevunu al.</h1>
-      <p class="lead">Öğrenci ile öğretmen arasındaki ders planlamasını tek yerden yönetin. Telefonla mesajlaşmaya gerek kalmaz.</p>
+      <h1>Özel ders için <mark>boş saati</mark> gör, tek tıkla rezerve et.</h1>
+      <p class="lead">PHP ile geliştirilmiş randevu sistemi. Öğrenciler günlere göre listelenen dersleri görüp rezervasyon yapar, yönetici dersleri, kullanıcıları ve randevuları yönetir.</p>
       <a class="btn main" href="#nasil">Nasıl çalışır</a>
       <a class="btn alt" href="https://github.com/muhsinseyda12/ozel-ders-randevu-sistemi">Kaynak kodu</a>
     </div>
 
-    <div class="board" aria-label="Örnek haftalık program">
-      <h2>Bu haftanın müsait saatleri (örnek)</h2>
-      <div class="grid" id="grid"></div>
-      <p id="msg" role="status">Bir saate tıklayarak deneyin.</p>
+    <div class="demo" aria-label="Örnek ders kartları">
+      <h2>Ana sayfadaki ders listesi (örnek)</h2>
+      <p class="day">Günlere göre gruplanır, her ders bir kart olarak görünür.</p>
+      <div id="cards"></div>
+      <p id="msg" role="status">Bir derse rezerve edin, deneyin.</p>
     </div>
   </div>
 </div>
 
 <div class="wrap">
+  <div class="toc" role="navigation" aria-label="İçindekiler">
+    <h2>İçindekiler</h2>
+    <ol>
+      <li><a href="#ozellikler">Özellikler</a></li>
+      <li><a href="#nasil">Nasıl çalışır?</a></li>
+      <li><a href="#yapi">Proje yapısı</a></li>
+      <li><a href="#kurulum">Kurulum</a></li>
+    </ol>
+  </div>
+
   <section id="ozellikler">
-    <h2 class="sec">Neler yapabilirsiniz?</h2>
-    <p class="sub">Hem öğrenci hem öğretmen için temel işlemler.</p>
+    <h2 class="sec">Özellikler</h2>
+    <p class="sub">Projenin kod yapısından görülen temel işlevler.</p>
     <div class="feat">
-      <div><h3>Randevu alma</h3><p>Öğrenci öğretmenin boş saatlerini görür ve uygun olanı seçer.</p></div>
-      <div><h3>Saat yönetimi</h3><p>Öğretmen müsait olduğu gün ve saatleri belirler, dolu saatler seçilemez.</p></div>
-      <div><h3>Randevu takibi</h3><p>Alınan, onaylanan ve iptal edilen randevular listelenir.</p></div>
+      <div><h3>Ders listesi ve rezervasyon</h3><p>Dersler tarihe göre gruplanır. Her kartta saat aralığı, ders adı, eğitmen ve ücret görünür. Giriş yapan öğrenci eğitmene not ekleyerek rezerve eder.</p></div>
+      <div><h3>Üyelik ve giriş</h3><p>Kayıt, giriş, çıkış ve profil sayfaları vardır. Giriş yapmamış ziyaretçiye rezervasyon yerine giriş bağlantısı gösterilir.</p></div>
+      <div><h3>Randevularım</h3><p>Öğrenci aldığı randevuları kendi sayfasında takip eder.</p></div>
+      <div><h3>Müsaitlik yönetimi</h3><p>Ders verilebilecek gün ve saatler müsaitlik sayfasından belirlenir.</p></div>
+      <div><h3>Yönetici paneli</h3><p>Dersleri, kullanıcıları ve randevuları yöneten ayrı yönetici sayfaları bulunur.</p></div>
+      <div><h3>Güvenlik</h3><p>Formlarda CSRF koruması kullanılır, ekrana basılan veriler kaçışlanır.</p></div>
     </div>
   </section>
 
   <section id="nasil">
     <h2 class="sec">Nasıl çalışır?</h2>
-    <p class="sub">Bir randevu üç adımda tamamlanır.</p>
+    <p class="sub">Bir randevu şu akışla oluşur.</p>
     <ol class="steps">
-      <li>Öğretmen, ders verebileceği gün ve saatleri sisteme ekler.</li>
-      <li>Öğrenci, öğretmeni ve boş bir saati seçip randevu talebi gönderir.</li>
-      <li>Randevu onaylanır ve her iki taraf da programında görür.</li>
+      <li>Dersler ve müsait saatler sisteme eklenir.</li>
+      <li>Öğrenci kayıt olur ve giriş yapar.</li>
+      <li>Ana sayfada günlere göre listelenen derslerden birini seçip <strong>Rezerve Et</strong> düğmesine basar, isterse eğitmene not yazar.</li>
+      <li>Randevu "Randevularım" sayfasında görünür, yönetici de randevular sayfasından takip eder.</li>
     </ol>
+  </section>
+
+  <section id="yapi">
+    <h2 class="sec">Proje yapısı</h2>
+    <p class="sub">Depodaki dosyalar ve görevleri.</p>
+    <div class="tw">
+    <table class="files">
+      <tr><th>Dosya</th><th>Görevi</th></tr>
+      <tr><td>index.php</td><td>Ana sayfa, günlere göre ders listesi ve rezerve formu</td></tr>
+      <tr><td>kayit.php / giris.php / cikis.php</td><td>Üyelik, giriş ve çıkış</td></tr>
+      <tr><td>panel.php</td><td>Kullanıcı paneli</td></tr>
+      <tr><td>profil.php</td><td>Profil bilgileri</td></tr>
+      <tr><td>musaitlik.php</td><td>Müsait gün ve saatlerin yönetimi</td></tr>
+      <tr><td>randevu_al.php</td><td>Rezervasyonu kaydeden sayfa</td></tr>
+      <tr><td>randevularim.php</td><td>Kullanıcının kendi randevuları</td></tr>
+      <tr><td>admin_dersler.php</td><td>Yönetici: dersler</td></tr>
+      <tr><td>admin_kullanicilar.php</td><td>Yönetici: kullanıcılar</td></tr>
+      <tr><td>admin_randevular.php</td><td>Yönetici: randevular</td></tr>
+      <tr><td>database.sql</td><td>Veritabanı tabloları</td></tr>
+      <tr><td>config/ , includes/</td><td>Ayarlar ve ortak parçalar (örneğin alt bilgi)</td></tr>
+    </table>
+    </div>
   </section>
 
   <section id="kurulum">
     <h2 class="sec">Kurulum</h2>
-    <p class="sub">Projeyi kendi bilgisayarınıza almak için:</p>
-<pre>git clone https://github.com/muhsinseyda12/ozel-ders-randevu-sistemi.git
-cd ozel-ders-randevu-sistemi</pre>
-    <p class="sub" style="margin-top:14px">Çalıştırma adımlarını projenin kendi README dosyasına göre buraya ekleyin.</p>
+    <p class="sub">Projeyi kendi bilgisayarınızda çalıştırmak için:</p>
+    <ol class="steps">
+      <li>Projeyi indirin.</li>
+      <li><code>database.sql</code> dosyasını veritabanınıza aktarın.</li>
+      <li><code>config</code> klasöründeki veritabanı ayarlarını kendi bilgilerinizle düzenleyin.</li>
+      <li>Klasörü PHP destekleyen bir sunucuya koyun (örneğin XAMPP'in <code>htdocs</code> klasörü) ve tarayıcıdan açın.</li>
+    </ol>
+<pre>git clone https://github.com/muhsinseyda12/ozel-ders-randevu-sistemi.git</pre>
+    <p class="note">Bu sayfa GitHub Pages üzerinde yayınlandığı için yalnızca projeyi tanıtır. GitHub Pages PHP çalıştırmaz, uygulamanın kendisi bir PHP sunucusunda çalışır.</p>
   </section>
 </div>
 
@@ -126,28 +175,25 @@ cd ozel-ders-randevu-sistemi</pre>
 
 <script>
 (function(){
-  var days=["Pzt","Sal","Çar","Per","Cum"], hours=["16:00","17:00","18:00","19:00"];
-  var busy={"0-1":1,"1-0":1,"2-2":1,"3-1":1,"4-3":1,"1-3":1};
-  var grid=document.getElementById("grid"), msg=document.getElementById("msg"), cur=null;
-  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
-  grid.appendChild(el("div","h",""));
-  days.forEach(function(d){grid.appendChild(el("div","h",d))});
-  hours.forEach(function(h,r){
-    grid.appendChild(el("div","t",h));
-    days.forEach(function(d,c){
-      var b=el("button","slot");
-      b.type="button";
-      if(busy[c+"-"+r]){b.disabled=true;b.textContent="Dolu";}
-      else{
-        b.textContent="Boş";
-        b.addEventListener("click",function(){
-          if(cur)cur.classList.remove("pick");
-          cur=b;b.classList.add("pick");b.textContent="Seçildi";
-          msg.textContent=d+" günü saat "+h+" için randevu talebi hazır.";
-        });
-      }
-      grid.appendChild(b);
+  var data=[
+    {t:"16:00 - 17:00",d:"Matematik",e:"Örnek Eğitmen",u:"₺500,00"},
+    {t:"18:00 - 19:00",d:"Fizik",e:"Örnek Eğitmen",u:"₺450,00"}
+  ];
+  var box=document.getElementById("cards"),msg=document.getElementById("msg");
+  function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;return x}
+  data.forEach(function(s){
+    var c=el("article","lesson");
+    c.appendChild(el("div","t",s.t));
+    c.appendChild(el("h3","",s.d));
+    c.appendChild(el("p","","Eğitmen: "+s.e));
+    var row=el("div","row");
+    row.appendChild(el("p","",s.u));
+    var b=el("button","rez","Rezerve Et");b.type="button";
+    b.addEventListener("click",function(){
+      b.textContent="Rezerve edildi";b.className="rez done";b.disabled=true;
+      msg.textContent=s.d+" dersi için örnek randevu oluşturuldu.";
     });
+    row.appendChild(b);c.appendChild(row);box.appendChild(c);
   });
 })();
 </script>
